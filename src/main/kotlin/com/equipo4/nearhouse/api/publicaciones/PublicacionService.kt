@@ -192,21 +192,10 @@ class PublicacionService(
 
     suspend fun aprobar(rol: String, revisorId: Int, id: Int): PublicacionResponse {
         exigirAdmin(rol)
-        val actual = exigirAnuncioAjeno(id, revisorId)
-        if (actual.estado == ESTADO_RECHAZADA) {
-            // Un anuncio retirado por un reporte solo vuelve si se acepta su apelación:
-            // aprobarlo aquí dejaría la apelación (y el reporte) sin resolver
-            val retiradas = apelaciones?.retiradasPorReporte(actual.vendedor.id).orEmpty()
-            if (id in retiradas) {
-                throw ConflictoException(
-                    "Este anuncio se retiró por un reporte. Solo vuelve a publicarse si se acepta su apelación."
-                )
-            }
-            // Un rechazo normal se puede corregir aprobándolo (por ejemplo, si el administrador se equivocó).
-            // El rechazado no ocupaba lugar en el plan del vendedor, así que se revisa que todavía le quede.
-            if (actual.activa) exigirCupoDelVendedor(actual.vendedor.id)
-        }
-        revisar(id, revisorId, ESTADO_PUBLICADA, null, permitirRechazada = true)
+        // Solo se aprueba lo que está en revisión. Un anuncio rechazado ya no se aprueba:
+        // el vendedor lo corrige (vuelve a revisión) o, si se retiró por un reporte, apela.
+        exigirAnuncioAjeno(id, revisorId)
+        revisar(id, revisorId, ESTADO_PUBLICADA, null)
         val anuncio = repositorio.buscarPorId(id) ?: throw NoEncontradoException("El anuncio no existe")
         notificaciones.notificar(
             anuncio.vendedor.id,
@@ -291,14 +280,8 @@ class PublicacionService(
             )
         }
     }
-    private suspend fun revisar(
-        id: Int,
-        revisorId: Int,
-        nuevoEstado: String,
-        motivo: String?,
-        permitirRechazada: Boolean = false
-    ) {
-        if (!repositorio.revisar(id, revisorId, nuevoEstado, motivo, permitirRechazada)) {
+    private suspend fun revisar(id: Int, revisorId: Int, nuevoEstado: String, motivo: String?) {
+        if (!repositorio.revisar(id, revisorId, nuevoEstado, motivo)) {
             val anuncio = repositorio.buscarPorId(id) ?: throw NoEncontradoException("El anuncio no existe")
             throw ConflictoException(
                 when (anuncio.estado) {
@@ -306,27 +289,6 @@ class PublicacionService(
                     ESTADO_RECHAZADA -> "Este anuncio ya fue rechazado"
                     else -> "Este anuncio ya fue revisado"
                 }
-            )
-        }
-    }
-
-    /**
-     * Antes de aprobar un anuncio rechazado: el vendedor debe seguir con un plan vigente
-     * y tener lugar para un anuncio activo más. El mensaje va dirigido al administrador.
-     */
-    private suspend fun exigirCupoDelVendedor(vendedorId: Int) {
-        val estado = repositorio.estadoPublicador(vendedorId)
-            ?: throw NoEncontradoException("El vendedor de este anuncio ya no existe")
-        if (estado.rol in ROLES_ADMIN) return
-        if (estado.rol != Roles.VENDEDOR || !estado.planVigente) {
-            throw ConflictoException("No se puede aprobar: el vendedor ya no tiene un plan vigente.")
-        }
-        val limite = estado.limite ?: return
-        if (estado.activas >= limite) {
-            val anuncios = if (limite == 1) "1 anuncio activo" else "$limite anuncios activos"
-            throw ConflictoException(
-                "No se puede aprobar: el plan del vendedor permite $anuncios y ya los tiene ocupados. " +
-                    "El vendedor debe pausar o eliminar otro anuncio."
             )
         }
     }
