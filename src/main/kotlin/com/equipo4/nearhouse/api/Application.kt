@@ -198,5 +198,6 @@ fun Application.module(config: AppConfig) {
         dispositivoService,
         guardadoService,
         apelacionService,
+        jwtService,
     )
 }

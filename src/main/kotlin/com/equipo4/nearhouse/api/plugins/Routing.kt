@@ -30,6 +30,8 @@ import javax.sql.DataSource
 import com.equipo4.nearhouse.api.publicaciones.compartirRoutes
 import com.equipo4.nearhouse.api.publicaciones.PublicacionRepository
 import com.equipo4.nearhouse.api.josue.josuePublicacionRoutes
+import com.equipo4.nearhouse.api.josue.josueRegistroRoutes
+import com.equipo4.nearhouse.api.auth.JwtService
 
 @Serializable
 data class InfoResponse(val nombre: String, val version: String)
@@ -49,6 +51,7 @@ fun Application.configureRouting(
     dispositivoService: DispositivoService,
     guardadoService: GuardadoService,
     apelacionService: ApelacionService,
+    jwtService: JwtService,
 ) {
     routing {
         get("/") {
@@ -89,6 +92,7 @@ fun Application.configureRouting(
             apelacionRoutes(apelacionService)
             // Josué: endpoints de cuartos (carpeta josue/)
             josuePublicacionRoutes(PublicacionRepository(dataSource))
+            josueRegistroRoutes(usuarioService, jwtService, dataSource)
         }
     }
 }

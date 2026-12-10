@@ -29,3 +29,12 @@ Responde `201` con `{ id, titulo, estado, fotos }`. El anuncio queda `EN_REVISIO
 ## Pendientes
 - La app todavía envía a `POST /api/v1/publicaciones` en JSON. Hay que cambiarla para que envíe este endpoint en multipart (`datos` + `fotos`).
 - Las pantallas que leen publicaciones (`GET`) deben reconocer `tipo = CUARTO`.
+
+## Registro sin SMS (`POST /api/v1/josue/registro`)
+Crea la cuenta solo con verificación de correo. El teléfono se guarda sin verificar.
+
+JSON: `correo`, `contrasena`, `nombre`, `primerApellido`, `segundoApellido` (opcional), `telefono` (con código de país), `comprobanteCorreo` (el que entrega la API al confirmar el código del correo).
+
+Responde `201` con `{ token, usuario }`. Errores: `400` (comprobante inválido, correo que no coincide, teléfono con formato incorrecto, contraseña no válida o correo duplicado).
+
+Fuera de `josue/` se tocaron solo dos archivos para registrar la ruta: `plugins/Routing.kt` (recibe `jwtService`) y `Application.kt` (lo pasa).
