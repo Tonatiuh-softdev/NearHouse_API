@@ -28,6 +28,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import javax.sql.DataSource
 import com.equipo4.nearhouse.api.publicaciones.compartirRoutes
+import com.equipo4.nearhouse.api.publicaciones.PublicacionRepository
+import com.equipo4.nearhouse.api.josue.josuePublicacionRoutes
 
 @Serializable
 data class InfoResponse(val nombre: String, val version: String)
@@ -85,6 +87,8 @@ fun Application.configureRouting(
             notificacionRoutes(notificacionService)
             guardadoRoutes(guardadoService)
             apelacionRoutes(apelacionService)
+            // Josué: endpoints de cuartos (carpeta josue/)
+            josuePublicacionRoutes(PublicacionRepository(dataSource))
         }
     }
 }
