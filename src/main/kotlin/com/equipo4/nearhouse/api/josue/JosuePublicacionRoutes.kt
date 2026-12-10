@@ -68,7 +68,7 @@ private const val MAX_REGLAS = 300
 private const val MAX_PRECIO = 999_999_999L
 private const val MAX_CALLE = 120
 private const val MAX_NUMERO = 20
-private const val MAX_COLONIA = 80
+private const val COLONIA_PERMITIDA = "Santiago"
 private const val MAX_FOTO_BYTES = 2 * 1024 * 1024
 private val REGEX_CODIGO_POSTAL = Regex("^[0-9]{5}$")
 private val FIRMA_PNG = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
@@ -164,8 +164,8 @@ private fun validarCuarto(req: CuartoRequest, errores: MutableList<String>): Pub
     if (numero.isEmpty() || numero.length > MAX_NUMERO) errores += "El número es obligatorio (máximo $MAX_NUMERO caracteres)"
 
     val colonia = req.colonia.trim()
-    if (colonia.isEmpty() || colonia.length > MAX_COLONIA) {
-        errores += "La colonia es obligatoria (máximo $MAX_COLONIA caracteres)"
+    if (!colonia.equals(COLONIA_PERMITIDA, ignoreCase = true)) {
+        errores += "Solo se pueden publicar cuartos en la colonia $COLONIA_PERMITIDA"
     }
 
     val codigoPostal = req.codigoPostal?.trim()?.takeIf { it.isNotEmpty() }
@@ -189,7 +189,7 @@ private fun validarCuarto(req: CuartoRequest, errores: MutableList<String>): Pub
         precio = req.precio,
         calle = calle,
         numero = numero,
-        colonia = colonia,
+        colonia = COLONIA_PERMITIDA,
         codigoPostal = codigoPostal,
         latitud = req.latitud,
         longitud = req.longitud,
