@@ -117,7 +117,9 @@ class PublicacionRepository(private val dataSource: DataSource) {
         soloPublicadas: Boolean,
         estado: String?,
         usuarioVendedorId: Int? = null,
-        usuarioLogueadoId: Int? = null
+        usuarioLogueadoId: Int? = null,
+        excluirCuartos: Boolean = true,   // NearHouse no muestra cuartos (son de Josué)
+        soloCuartos: Boolean = false      // Josué: solo cuartos
     ): List<PublicacionResponse> =
         withContext(Dispatchers.IO) {
             val filtros = buildList {
@@ -125,6 +127,8 @@ class PublicacionRepository(private val dataSource: DataSource) {
                 if (soloPublicadas) add("EXISTS (SELECT 1 FROM vw_publicacion_visible v WHERE v.pke_id_publicacion = p.pke_id_publicacion)")
                 if (estado != null) add("p.t_estado_publicacion = ?")
                 if (usuarioVendedorId != null) add("p.fke_id_usuario = ?")
+                if (excluirCuartos) add("NOT EXISTS (SELECT 1 FROM propiedad pc WHERE pc.fke_id_publicacion = p.pke_id_publicacion AND pc.t_tipo_propiedad = 'CUARTO')")
+                if (soloCuartos) add("EXISTS (SELECT 1 FROM propiedad pc WHERE pc.fke_id_publicacion = p.pke_id_publicacion AND pc.t_tipo_propiedad = 'CUARTO')")
             }
             val where = if (filtros.isEmpty()) "" else " WHERE " + filtros.joinToString(" AND ")
             val guardadosSet = if (usuarioLogueadoId != null) obtenerIdsGuardados(usuarioLogueadoId) else emptySet()

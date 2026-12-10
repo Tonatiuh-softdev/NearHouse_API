@@ -19,7 +19,7 @@ Multipart/form-data:
 - `datos`: JSON con `titulo`, `descripcion`, `reglas` (opcional), `precio`, `modalidad` ("Renta"), `calle`, `numero`, `colonia`, `codigoPostal` (opcional), `latitud`, `longitud`, `superficie` (opcional), `mascotas`, `elevador`.
 - `fotos`: 1 a 20 archivos JPEG, PNG o WebP (máx. 2 MB c/u).
 
-Responde `201` con `{ id, titulo, estado, fotos }`. El anuncio queda `EN_REVISION`.
+Responde `201` con `{ id, titulo, estado, fotos }`. El anuncio se publica directo (`PUBLICADA`), sin revisión de administrador, y aparece en el home.
 
 ## Errores
 - `400`: datos o fotos no válidos (lista de errores en `detalles`).

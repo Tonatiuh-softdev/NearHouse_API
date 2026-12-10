@@ -31,6 +31,7 @@ import com.equipo4.nearhouse.api.publicaciones.compartirRoutes
 import com.equipo4.nearhouse.api.publicaciones.PublicacionRepository
 import com.equipo4.nearhouse.api.josue.josuePublicacionRoutes
 import com.equipo4.nearhouse.api.josue.josueRegistroRoutes
+import com.equipo4.nearhouse.api.josue.josueListadoRoutes
 import com.equipo4.nearhouse.api.auth.JwtService
 
 @Serializable
@@ -93,6 +94,7 @@ fun Application.configureRouting(
             // Josué: endpoints de cuartos (carpeta josue/)
             josuePublicacionRoutes(PublicacionRepository(dataSource))
             josueRegistroRoutes(usuarioService, jwtService, dataSource)
+            josueListadoRoutes(PublicacionRepository(dataSource))
         }
     }
 }

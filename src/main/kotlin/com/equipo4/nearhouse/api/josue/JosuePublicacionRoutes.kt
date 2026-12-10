@@ -114,7 +114,10 @@ private suspend fun crearCuarto(
     val fotosValidas = validarFotos(fotos, errores)
     if (errores.isNotEmpty()) throw ValidacionException(errores)
 
-    return repositorio.crear(usuarioId, publicacion, fotosValidas)
+    val creada = repositorio.crear(usuarioId, publicacion, fotosValidas)
+    // Sin verificación de administrador: el cuarto pasa directo a PUBLICADA y aparece en el home.
+    repositorio.revisar(creada.id, usuarioId, "PUBLICADA", null)
+    return creada.copy(estado = "PUBLICADA")
 }
 
 private fun leerCuarto(datosJson: String?): CuartoRequest {
